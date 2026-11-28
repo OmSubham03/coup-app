@@ -64,6 +64,7 @@
       <nav class="home-nav" aria-label="Main navigation">
         <a href="#home-games">The games</a>
         <a href="#home-how">How to play</a>
+        <a href="#home-studio">Hobby Studio</a>
       </nav>
       <div class="home-account">
         <div class="home-online" title="Players in all game rooms" role="status">
@@ -178,6 +179,38 @@
           </button>
         </div>
         <div id="home-empty" class="home-empty" hidden><h3>No games found. No fun lost.</h3><p>Try another name or explore the whole collection.</p><button type="button" onclick="resetHomeGames()">Show all games <span aria-hidden="true">&#8594;</span></button></div>
+      </section>
+
+      <section class="home-studio" id="home-studio" aria-labelledby="home-studio-title">
+        <div class="home-section-heading">
+          <div><p class="home-eyebrow">ANOTHER GAME. THE SAME HOBBY STUDIO.</p><h2 id="home-studio-title">More from Hobby Studio</h2></div>
+          <a class="studio-explore" href="https://hobbystudio.github.io/Website/#games" target="_blank" rel="noopener noreferrer">Explore our games <span aria-hidden="true">&rarr;</span></a>
+        </div>
+        <article class="studio-feature" aria-labelledby="scoundrel-title">
+          <div class="studio-copy">
+            <span class="studio-tag">SOLO ADVENTURE &middot; CARD ROGUELIKE</span>
+            <h3 id="scoundrel-title">Scoundrel</h3>
+            <p class="studio-tagline">One dungeon. One deck.<br>Every draw matters.</p>
+            <p class="studio-description">Turn cards into a fight for survival. Manage your health, choose your battles, and see how far your next hand can take you.</p>
+            <a class="home-primary studio-store" href="https://play.google.com/store/apps/details?id=premium.godot.scoundrel" target="_blank" rel="noopener noreferrer">Get it on Google Play <span aria-hidden="true">&rarr;</span></a>
+            <p class="studio-credit">Scoundrel &mdash; The Last Draw<br>Official cinematic trailer by Hobby Studio</p>
+          </div>
+          <div class="studio-media">
+            <div class="studio-video" id="studio-video">
+              <a class="studio-poster" id="studio-trailer-open" href="https://www.youtube.com/watch?v=5glgiBddF-k" target="_blank" rel="noopener noreferrer" aria-label="Watch Scoundrel: The Last Draw trailer" aria-describedby="studio-video-notice">
+                <img src="/icons/scoundrel-trailer.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Scoundrel: The Last Draw trailer artwork">
+                <span class="studio-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+                <span class="studio-poster-label">Watch the trailer <span aria-hidden="true">&nearr;</span></span>
+              </a>
+            </div>
+            <div class="studio-video-links">
+              <a href="https://www.youtube.com/watch?v=5glgiBddF-k" target="_blank" rel="noopener noreferrer">Watch on YouTube <span aria-hidden="true">&nearr;</span></a>
+              <a id="studio-trailer-close" href="#home-studio" hidden>Close player</a>
+            </div>
+            <p id="studio-video-notice" class="studio-video-notice">YouTube loads only when you choose to watch. Opening the player connects to YouTube, which may process viewing and device data. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a></p>
+            <p id="studio-video-status" class="studio-video-status" role="status"></p>
+          </div>
+        </article>
       </section>
 
       <section class="home-how" id="home-how" aria-labelledby="home-how-title">
@@ -1321,6 +1354,7 @@
   </div>
 </div>
 
+<script src="/js/promotions.js" defer onerror="console.error('Studio trailer controls could not load. Use Watch on YouTube instead.')"></script>
 <script data-app-startup>
 let scriptsLoaded = 0;
 let totalScripts = 0;

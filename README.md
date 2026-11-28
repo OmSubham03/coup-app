@@ -154,6 +154,48 @@ an unavailable notice rather than claiming there are zero players.
 Run the web frontend regression tests with `node --test frontend-tests` from
 `server`.
 
+### Hobby Studio promotion
+
+The homepage features **More from Hobby Studio** below the game collection,
+with Scoundrel's supplied trailer, a Google Play link, and a studio-games link.
+The homepage header's **Hobby Studio** link jumps directly to this section.
+It follows the homepage's white/dark-blue theme and collapses to one column
+on phones. It does not appear on room setup or gameplay screens.
+
+The poster is a local copy of the supplied trailer's public thumbnail.
+No YouTube iframe, thumbnail request, or video API is loaded on page entry.
+Choosing **Watch the trailer** creates a responsive 16:9 player using
+`youtube-nocookie.com`, with autoplay disabled and an explicit third-party
+privacy notice. The privacy-enhanced domain does not mean tracking-free:
+YouTube may process viewing/device data after the player is opened.
+**Close player** removes the iframe; leaving the homepage also removes it
+so audio cannot continue behind a game screen.
+
+Trailer controls load independently of the game-module startup gate.
+The poster and **Watch on YouTube** links still work as ordinary links when
+JavaScript is unavailable or the promotion script cannot load. The iframe's
+load event does not prove playback succeeded, so the external link remains
+available for video restrictions or browser/network errors.
+
+To preview locally without contacting the deployed Azure backend, serve
+the static build with the source backend config instead of the production
+address. From the repository root:
+
+```powershell
+node .\server\build-frontend.cjs
+if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed' }
+Copy-Item .\server\public\js\config.js .\server\dist\js\config.js
+python -m http.server 51980 --bind 127.0.0.1 --directory .\server\dist
+```
+
+Open `http://localhost:51980/#home-studio`. A local Go backend on port 8080
+is required only if you also want to play; the promotion preview needs no
+backend. Rebuild before a later production deploy to restore the production
+backend address.
+No promotion deployment is performed until the local design is approved.
+Publish the matching Hobby Studio privacy-policy update when enabling this
+feature on the public site; embedded video is separate from Google AdSense.
+
 The homepage footer links to the
 [TimeCrusher Privacy Policy](https://hobbystudio.github.io/Website/Timecrushers/privacy_policy.html)
 and the [Contact Us section](https://hobbystudio.github.io/Website/#contact)
