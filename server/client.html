@@ -34,16 +34,22 @@
 <link rel="stylesheet" href="/css/rooms.css">
 <link rel="stylesheet" href="/css/scrabble.css">
 <link rel="stylesheet" href="/css/kabo.css">
-<style>
-#app-loader{position:fixed;inset:0;background:#020617;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;will-change:opacity}
-#app-loader .loader-title{font-size:32px;font-weight:900;letter-spacing:2px;margin-bottom:16px;background:linear-gradient(135deg,#f59e0b,#22c55e,#3b82f6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-#app-loader .loader-spinner{width:36px;height:36px;border:3px solid #1e293b;border-top-color:#f59e0b;border-radius:50%;animation:spin .8s linear infinite;will-change:transform}
-@keyframes spin{to{transform:rotate(360deg)}}
-</style>
 </head>
 <body>
-<div id="app-loader"><div class="loader-title">TIMECRUSHER</div><div class="loader-spinner"></div></div>
-<div class="container" style="display:none">
+<section id="app-startup" class="app-startup" aria-label="Game controls">
+  <p id="app-startup-status" role="status">Enable JavaScript to play. You can still browse the games and read their guides.</p>
+  <a id="app-startup-reload" href="" hidden>Reload game controls</a>
+  <details><summary>Read a game guide</summary>
+    <nav class="startup-guides" aria-label="Game guides">
+      <a href="/games/coup/">Coup</a><a href="/games/uno/">UNO</a><a href="/games/poker/">Poker</a>
+      <a href="/games/ludo/">Ludo</a><a href="/games/20-questions/">20 Questions</a><a href="/games/commune/">Commune</a>
+      <a href="/games/twenty-nine/">29</a><a href="/games/hearts/">Hearts</a><a href="/games/bluff/">Bluff</a>
+      <a href="/games/blackjack/">Blackjack</a><a href="/games/tic-tac-toe/">Tic-Tac-Toe</a>
+      <a href="/games/scrabble/">Scrabble</a><a href="/games/kabo/">Kabo</a>
+    </nav>
+  </details>
+</section>
+<fieldset id="app-controls" class="container" aria-label="TimeCrusher games" disabled>
 
 <!-- MENU SCREEN -->
 <div id="screen-menu" class="screen active home-active" data-home-theme="light">
@@ -928,7 +934,7 @@
   </div>
 </div>
 
-</div>
+</fieldset>
 
 <div class="chat-toast" id="chat-toast"></div>
 <div class="conn-banner" id="conn-banner">Connection lost — reconnecting...</div>
@@ -1315,50 +1321,90 @@
   </div>
 </div>
 
-</body>
-<script>
-// Show loader for minimum duration for better UX
-let loaderStartTime = Date.now();
+<script data-app-startup>
 let scriptsLoaded = 0;
-let totalScripts = 18;
-let minLoaderTime = 800; // Minimum 800ms loader visibility
+let totalScripts = 0;
+let appReady = false;
+let appStarting = false;
+let appFailed = false;
+const loadedScripts = new Set();
+const startupPanel = document.getElementById('app-startup');
+const startupStatus = document.getElementById('app-startup-status');
+const startupControls = document.getElementById('app-controls');
+startupStatus.textContent = 'Loading game controls. You can browse the games while they load.';
 
-function checkScriptsLoaded() {
-  scriptsLoaded++;
-  if (scriptsLoaded === totalScripts) {
-    if (typeof resumeSavedSessionReconnect === 'function') resumeSavedSessionReconnect();
-    let elapsed = Date.now() - loaderStartTime;
-    let remaining = Math.max(0, minLoaderTime - elapsed);
-    setTimeout(() => {
-      document.querySelector('.container').style.display = '';
-      document.getElementById('app-loader').style.opacity = '0';
-      document.getElementById('app-loader').style.transition = 'opacity 0.3s';
-      setTimeout(() => document.getElementById('app-loader').remove(), 300);
-    }, remaining);
+function appScriptFailed(script, error) {
+  appFailed = true;
+  startupControls.disabled = true;
+  startupPanel.hidden = false;
+  startupStatus.textContent = 'Game controls could not load. Reload to try again, or read a game guide below.';
+  document.getElementById('app-startup-reload').hidden = false;
+  clearTimeout(startupTimeout);
+  console.error('Unable to start TimeCrusher:', script?.getAttribute('src') || 'initialization', error || 'Script failed to load');
+}
+
+function checkScriptsLoaded(script) {
+  loadedScripts.add(script);
+  scriptsLoaded = loadedScripts.size;
+  startAppWhenReady();
+}
+
+function startAppWhenReady() {
+  if (!totalScripts || scriptsLoaded !== totalScripts || appFailed || appStarting || appReady) return;
+  appStarting = true;
+  try {
+    initializeApp();
+    resumeSavedSessionReconnect();
+    startupControls.disabled = false;
+    startupPanel.hidden = true;
+    appReady = true;
+    clearTimeout(startupTimeout);
+  } catch (error) {
+    appScriptFailed(null, error);
+  } finally {
+    appStarting = false;
   }
 }
+
+window.addEventListener('error', event => {
+  if (appReady || !event.filename) return;
+  const script = [...document.querySelectorAll('script[data-app-module]')].find(script => script.src === event.filename);
+  if (script) appScriptFailed(script, event.error || event.message);
+});
+
+const startupTimeout = setTimeout(() => {
+  if (appReady || appFailed) return;
+  startupStatus.textContent = 'Game controls are taking longer than expected. You can read a guide while they load, or reload.';
+  document.getElementById('app-startup-reload').hidden = false;
+}, 15000);
+
+document.addEventListener('DOMContentLoaded', () => {
+  totalScripts = document.querySelectorAll('script[data-app-module]').length;
+  startAppWhenReady();
+}, { once: true });
 </script>
-<script src="/js/config.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/theme.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/avatars.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/common.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/voice.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/coup.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/poker.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/ludo.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/nquestions.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/commune.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/twentynine.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/hearts.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/uno.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/bluff.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/blackjack.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/tictactoe.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/scrabble.js" defer onload="checkScriptsLoaded()"></script>
-<script src="/js/kabo.js" defer onload="checkScriptsLoaded()"></script>
+<script src="/js/config.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/theme.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/avatars.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/common.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/voice.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/coup.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/poker.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/ludo.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/nquestions.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/commune.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/twentynine.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/hearts.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/uno.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/bluff.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/blackjack.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/tictactoe.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/scrabble.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
+<script src="/js/kabo.js" data-app-module defer onload="checkScriptsLoaded(this)" onerror="appScriptFailed(this)"></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js').catch(() => {});
 }
 </script>
+</body>
 </html>

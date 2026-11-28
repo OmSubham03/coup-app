@@ -18,6 +18,15 @@ body:has(#screen-menu[data-home-theme="dark"]) {
   --home-green: #d3f66a;
 }
 body:has(#screen-menu.active.home-active) { background: var(--home-bg); }
+fieldset.container { border: 0; min-inline-size: 0; width: 100%; }
+.app-startup { max-width: 1160px; margin: 12px auto; padding: 14px 18px; border: 1px solid var(--home-border); border-radius: 12px; background: var(--home-surface); color: var(--home-ink); font-size: 13px; line-height: 1.6; }
+.app-startup[hidden] { display: none; }
+.app-startup a { color: var(--home-green); }
+.app-startup details { margin-top: 6px; }
+.app-startup summary { cursor: pointer; min-height: 44px; display: list-item; align-content: center; }
+.startup-guides { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.startup-guides a { display: inline-flex; align-items: center; min-height: 44px; }
+.app-startup :is(a,summary):focus-visible { outline: 3px solid var(--home-green); outline-offset: 3px; }
 .container:has(#screen-menu.active.home-active) { max-width: 1240px; padding: 0 40px; }
 #game-list-view { color: var(--home-ink); padding-top: env(safe-area-inset-top, 0px); }
 #game-list-view a { -webkit-tap-highlight-color: transparent; }

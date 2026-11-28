@@ -1339,7 +1339,7 @@ function openRequestedGame() {
 }
 
 // ========== INIT ==========
-(function() {
+function initializeApp() {
   initHomeTheme();
   loadRoomPlayerCount();
   updateProfileBar();
@@ -1361,4 +1361,4 @@ function openRequestedGame() {
   } else {
     openRequestedGame();
   }
-})();
+}

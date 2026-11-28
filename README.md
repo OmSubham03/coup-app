@@ -273,6 +273,24 @@ Search Console verification and crawl requests do not guarantee indexing,
 ranking, or a particular search-result title. Google may choose different
 titles or descriptions based on the query and page content.
 
+### Homepage startup and script failures
+
+The homepage HTML, descriptions, footer, and a compact game-guide fallback
+are readable immediately, even without JavaScript. There is no full-page
+loader, hidden app container, or artificial minimum loading delay.
+Only game form controls are gated by a disabled fieldset until all deferred
+app scripts load and initialization succeeds. Static links remain usable.
+Individual controls intentionally disabled by game state stay disabled.
+
+The startup coordinator derives its module count from the script tags.
+It reports network and script-execution failures explicitly and offers a
+reload link plus static guides; it does not pretend an incomplete game app
+is ready. After 15 seconds of stalled loading, a recovery message appears.
+A slow module can still finish and enable the controls without reloading.
+Saved-room initialization and reconnects run only after successful script
+readiness, preserving the existing room and game-link behavior. This is a
+rendering and reliability improvement, not a guarantee of search ranking.
+
 ### Public game guides
 
 All thirteen guides are static HTML in `server/public/games`, with original

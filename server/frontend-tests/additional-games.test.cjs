@@ -110,6 +110,7 @@ function harness(backendURL = '', options = {}) {
   run(fs.readFileSync(path.join(serverRoot, 'public/js/config.js'), 'utf8'));
   context.TIMECRUSHER_CONFIG.backendURL = backendURL;
   for (const name of ['theme', 'avatars', 'common', 'bluff', 'blackjack', 'tictactoe', 'scrabble', 'kabo']) run(fs.readFileSync(path.join(serverRoot, 'public/js', name + '.js'), 'utf8'));
+  run('initializeApp()');
   run('ws = new WebSocket("test"); hostId = playerId;');
   const message = (type, payload) => run('handleWSMessage({data:' + JSON.stringify(JSON.stringify({ type, payload })) + '})');
   return { run, message, elements, sent, errors, document, requests };
@@ -150,11 +151,10 @@ test('Blackjack action buttons are hidden outside the local turn', () => {
 test('HTML readiness count, unique IDs, callbacks, assets, and default deck options', () => {
   const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
   assert.equal(new Set(ids).size, ids.length);
-  const scripts = [...html.matchAll(/<script src="([^"]+)" defer onload="checkScriptsLoaded\(\)"><\/script>/g)];
-  assert.equal(scripts.length, Number(html.match(/let totalScripts = (\d+)/)[1]));
+  const scripts = [...html.matchAll(/<script src="([^"]+)" data-app-module defer onload="checkScriptsLoaded\(this\)" onerror="appScriptFailed\(this\)"><\/script>/g)];
   assert.equal(scripts.length, 18);
   for (const script of scripts) assert.ok(fs.existsSync(path.join(serverRoot, 'public', script[1])));
-  for (const match of html.matchAll(/\bon(?:click|input|keydown|change|load)="([^"]*)"/g)) new Function('event', match[1]);
+  for (const match of html.matchAll(/\bon(?:click|input|keydown|change|load|error)="([^"]*)"/g)) new Function('event', match[1]);
   for (const type of ['bluff', 'blackjack']) assert.ok(!new RegExp('id="' + type + '-two-decks"[^>]*checked').test(html));
   assert.ok(fs.existsSync(path.join(serverRoot, 'public/textures/card-back.svg')));
 });
